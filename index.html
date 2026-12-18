@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같이 하는 보드게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ec,#141416);--ink:light-dark(#17171a,#efeee9);--soft:light-dark(#615f5a,#a9a7a0)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif}
+header{background:#17171a;color:#fff;padding:40px 16px 34px;text-align:center}
+h1{font:400 clamp(34px,8vw,52px)/1.05 "Black Han Sans",sans-serif;margin:0}
+header p{margin:10px 0 0;color:#c9c7c0}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+a{display:grid;gap:10px;text-decoration:none;color:#fff;border-radius:20px;padding:26px 22px;min-height:220px;align-content:end;box-shadow:0 8px 0 rgba(0,0,0,.25);transition:transform .15s}
+a:hover,a:focus-visible{transform:translateY(-4px)}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+a h2{font:400 34px/1.05 "Black Han Sans",sans-serif;margin:0}
+a p{margin:0;opacity:.9;font-size:15px}
+a span{font-size:13px;font-weight:700;background:rgba(0,0,0,.22);border-radius:99px;padding:3px 10px;justify-self:start}
+.d{background:#6b4128}.r{background:#1f5a6b}.l{background:#d93a2f}
+footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 30px}
+@media (prefers-reduced-motion:reduce){a{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>같이 하는 보드게임</h1><p>방을 만들고 초대 링크를 보내면 가입 없이 바로 함께할 수 있어요</p></header>
+<main>
+  <a class="d" href="davinci-code.html"><span>2~4명</span><h2>다빈치코드</h2><p>상대의 숨은 숫자 타일을 추리해서 모두 공개시키면 승리</p></a>
+  <a class="r" href="rummikub.html"><span>2~4명</span><h2>루미큐브</h2><p>숫자 타일로 줄과 그룹을 만들어 내 패를 먼저 비우면 승리</p></a>
+  <a class="l" href="liar-game.html"><span>3~8명</span><h2>라이어게임</h2><p>제시어를 모르는 단 한 명, 라이어를 찾아내면 승리</p></a>
+</main>
+<footer>게임 중에는 방장이 창을 닫지 마세요. 방장이 나가면 그 판은 끝납니다.</footer>
+</body>
+</html>
