@@ -39,19 +39,30 @@ section h2{font-size:28px}
 label.f{display:grid;gap:4px;font-size:14px;color:var(--soft)}
 
 /* 카드 */
-.cardwrap{display:grid;place-items:center;padding:8px 0}
-.card{width:min(100%,360px);aspect-ratio:5/7;border-radius:20px;background:var(--y);color:#17171a;display:grid;place-items:center;text-align:center;padding:24px;box-shadow:0 10px 0 #c79a12,0 18px 30px rgba(0,0,0,.2);position:relative;cursor:pointer;user-select:none}
-.card.liar{background:var(--r);color:#fff;box-shadow:0 10px 0 #9c2219,0 18px 30px rgba(0,0,0,.2)}
-.card.closed{background:#17171a;color:var(--y);box-shadow:0 10px 0 #000,0 18px 30px rgba(0,0,0,.25)}
-.card .cat{font-size:15px;font-weight:700;opacity:.8}
-.card .word{font:400 clamp(40px,11vw,64px)/1.05 "Black Han Sans",sans-serif;margin:10px 0}
-.card .hint{font-size:13px;opacity:.75;position:absolute;bottom:16px;left:0;right:0}
-.card svg{width:90px;height:90px}
-
+:root{--tutbg:radial-gradient(circle at 30% 20%,#3a3a42,#141416);--tutacc:#d93a2f}
+.cardwrap{display:grid;place-items:center;padding:8px 0;perspective:1200px}
+.card{width:min(100%,340px);aspect-ratio:5/7;position:relative;cursor:pointer;user-select:none;-webkit-user-select:none}
+.card .in{position:absolute;inset:0;transition:transform .6s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d}
+.card.open .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:22px;display:grid;place-items:center;text-align:center;padding:24px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.back{background:repeating-linear-gradient(45deg,#1d1d21 0 14px,#17171a 14px 28px);color:var(--y);box-shadow:0 10px 0 #000,0 18px 30px rgba(0,0,0,.25);border:6px solid var(--y)}
+.face.front{transform:rotateY(180deg);background:linear-gradient(160deg,#ffd95a,var(--y));color:#17171a;box-shadow:0 10px 0 #c79a12,0 18px 30px rgba(0,0,0,.2)}
+.face.front.liar{background:linear-gradient(160deg,#ef5a4c,var(--r));color:#fff;box-shadow:0 10px 0 #9c2219,0 18px 30px rgba(0,0,0,.2)}
+.face .cat{font-size:15px;font-weight:700;opacity:.85}
+.face .word{font:400 clamp(40px,11vw,62px)/1.05 "Black Han Sans",sans-serif;margin:12px 0;word-break:keep-all}
+.face .hint{font-size:13px;opacity:.75;position:absolute;bottom:18px;left:0;right:0}
+.face svg{width:96px;height:96px}
+.now.wait{background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}.now.wait::before{background:var(--soft)}
+.mini-card{display:inline-block;padding:2px 10px;border-radius:8px;background:var(--y);color:#17171a;font-weight:700}
+.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0}
+.meter i{display:block;height:100%;background:var(--r);transition:width .25s linear}
+textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%;min-height:90px}
+.votes button .av{margin-right:6px}
+.o .av{margin-top:2px}
 .order{display:grid;gap:8px;margin:12px 0}
 .o{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--bg)}
-.o.now{outline:3px solid var(--y)}
-.o .n{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:900;font-size:14px;flex:none}
+.o.cur{outline:3px solid var(--y)}
+.o .n{display:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:900;font-size:14px;flex:none}
 .o .txt{color:var(--soft)}
 .o .txt b{color:var(--ink)}
 .votes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}
@@ -65,12 +76,33 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--soft)}
 #chatLog li{padding:4px 0}
 #chatLog li b{margin-right:6px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tut{position:fixed;inset:0;background:rgba(10,10,12,.62);display:grid;place-items:center;z-index:30;padding:16px}
+.tbox{background:var(--card);color:var(--ink);border-radius:22px;max-width:480px;width:100%;padding:22px;max-height:calc(100dvh - 32px);overflow:auto;position:relative;box-shadow:0 24px 70px rgba(0,0,0,.45);animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.tpic{min-height:170px;border-radius:16px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;align-content:center;padding:18px;margin-bottom:16px;background:var(--tutbg)}
+.tbox h2{font-size:26px;margin:0 0 8px}.tbox p{margin:0;color:var(--soft);font-size:16px}
+.tbox p b{color:var(--ink)}
+.tnav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:8px}
+.tclose{position:absolute;top:10px;right:10px;background:transparent;color:var(--ink);font-size:26px;min-height:40px;width:40px;padding:0;line-height:1}
+.dots i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-right:6px}.dots i.on{background:var(--tutacc);width:22px;border-radius:4px}
+.hbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hbtn{min-height:38px;padding:0 12px;font-size:14px;background:rgba(0,0,0,.18);color:inherit;font-weight:700}
+.av{width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;font-weight:700;font-size:13px;color:#fff;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+#banner{position:fixed;left:50%;top:90px;transform:translateX(-50%) scale(.85);opacity:0;pointer-events:none;z-index:25;padding:14px 24px;border-radius:18px;font:400 clamp(20px,5vw,30px)/1.2 "Black Han Sans",sans-serif;color:#fff;background:#17171a;box-shadow:0 14px 34px rgba(0,0,0,.35);transition:opacity .25s,transform .25s cubic-bezier(.3,1.6,.6,1);text-align:center;max-width:92vw}
+#banner.show{opacity:1;transform:translateX(-50%) scale(1)}
+#banner.good{background:#2f9a6a}#banner.bad{background:#d93a2f}#banner.win{background:linear-gradient(135deg,#f4c430,#e2553f)}
+.now{background:var(--tutacc);color:#fff;border-radius:14px;padding:12px 16px;font-weight:700;display:flex;gap:10px;align-items:center}
+.now::before{content:"";width:10px;height:10px;border-radius:50%;background:#fff;flex:none;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+a.hbtn{display:inline-flex;align-items:center;text-decoration:none;border-radius:10px}
+.swgo{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--acc,#e2553f);color:#fff;font-weight:700;text-decoration:none}
+.swgo.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 </style>
 </head>
 <body>
 <header><div class="in">
   <div><h1>라이어게임</h1><p>제시어를 모르는 단 한 명, 라이어를 찾아라</p></div>
-  <div id="status">준비</div>
+  <div class="hbtns"><a class="hbtn" href="./" id="homeBtn">홈</a><button class="hbtn" id="switchBtn">게임 바꾸기</button><button class="hbtn" id="helpBtn">규칙 보기</button><button class="hbtn" id="muteBtn">소리</button><div id="status">준비</div></div>
 </div></header>
 
 <main>
@@ -101,9 +133,12 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--soft)}
     <div id="setup" class="hide">
       <div class="row">
         <label class="f">카테고리<select id="catSel"></select></label>
+        <label class="f">난이도<select id="diffSel"><option value="mix">섞어서 (쉬움+어려움)</option><option value="e">쉬운 단어만</option><option value="h">어려운 단어만</option></select></label>
         <label class="f">모드<select id="modeSel"><option value="normal">일반</option><option value="fool">바보 모드</option></select></label>
         <label class="f">설명 바퀴<select id="roundSel"><option value="1">1바퀴</option><option value="2">2바퀴</option></select></label>
+        <label class="f">토론 시간<select id="discSel"><option value="0">없음 (바로 투표)</option><option value="60">1분</option><option value="90" selected>1분 30초</option><option value="120">2분</option><option value="180">3분</option></select></label>
       </div>
+      <div id="customBox" class="hide" style="display:grid;gap:8px;margin:4px 0 12px"><input id="customName" maxlength="12" placeholder="카테고리 이름 (예: 우리 팀)" aria-label="직접 입력 카테고리 이름"><textarea id="customWords" placeholder="단어를 쉼표나 줄바꿈으로 구분해 입력하세요. 예: 회의실, 탕비실, 엘리베이터, 주차장" aria-label="직접 입력 단어 목록"></textarea><span class="sub" style="font-size:14px;margin:0">3개 이상 입력하세요. 비슷한 종류의 단어일수록 재미있습니다.</span></div>
       <div class="row"><button id="startBtn" disabled>게임 시작</button></div>
     </div>
   </section>
@@ -128,21 +163,84 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--soft)}
 </main>
 <div id="toast" class="hide" role="status"></div>
 
+<div id="tut" class="tut hide" role="dialog" aria-modal="true" aria-labelledby="tutT">
+  <div class="tbox">
+    <button class="tclose" id="tutX" aria-label="닫기">×</button>
+    <div class="tpic" id="tutPic"></div>
+    <h2 id="tutT"></h2><p id="tutD"></p>
+    <div class="tnav"><span class="dots" id="tutDots"></span><div class="hbtns"><button class="ghost" id="tutPrev">이전</button><button id="tutNext">다음</button></div></div>
+  </div>
+</div>
+<div id="swPanel" class="tut hide" role="dialog" aria-modal="true" aria-label="게임 바꾸기"><div class="tbox" id="swBox"></div></div>
+<div id="banner" role="status" aria-live="polite"></div>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+var UX=(()=>{
+  const S={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+  const g=id=>document.getElementById(id);
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let steps=[],i=0,key='',ctx=null,muted=S.get('ux-mute')==='1',bt;
+  function draw(){
+    const s=steps[i];g('tutPic').innerHTML=s.pic||'';g('tutT').textContent=s.t;g('tutD').innerHTML=s.d;
+    g('tutDots').innerHTML=steps.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');
+    g('tutPrev').disabled=i===0;g('tutNext').textContent=i===steps.length-1?'시작하기':'다음';
+  }
+  function open(){i=0;draw();g('tut').classList.remove('hide');g('tutNext').focus()}
+  function close(){g('tut').classList.add('hide');S.set(key,'1')}
+  function setup(k,s){
+    key=k;steps=s;
+    g('tutPrev').onclick=()=>{if(i>0){i--;draw()}};
+    g('tutNext').onclick=()=>{if(i<steps.length-1){i++;draw()}else close()};
+    g('tutX').onclick=close;
+    g('tut').addEventListener('click',e=>{if(e.target.id==='tut')close()});
+    addEventListener('keydown',e=>{if(e.key==='Escape'&&!g('tut').classList.contains('hide'))close()});
+    if(!S.get(k))open();
+  }
+  addEventListener('pointerdown',()=>{try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch(e){}},true);
+  const SEQ={turn:[[660,.09],[880,.14]],good:[[523,.08],[659,.08],[784,.18]],bad:[[311,.14],[233,.24]],tap:[[720,.04]],win:[[523,.11],[659,.11],[784,.11],[1047,.36]],deal:[[440,.03],[520,.03],[600,.03]]};
+  function tone(k){
+    if(muted||!ctx)return;
+    try{let t=ctx.currentTime;for(const [f,d] of SEQ[k]||[]){const o=ctx.createOscillator(),gn=ctx.createGain();o.type='triangle';o.frequency.value=f;gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(.18,t+.01);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn).connect(ctx.destination);o.start(t);o.stop(t+d+.03);t+=d*.92}}catch(e){}
+  }
+  function muteBtn(b){const u=()=>{b.textContent=muted?'소리 꺼짐':'소리 켜짐';b.setAttribute('aria-pressed',String(!muted))};u();b.onclick=()=>{muted=!muted;S.set('ux-mute',muted?'1':'0');u();tone('tap')}}
+  function banner(text,kind){const b=g('banner');b.textContent=text;b.className='show '+(kind||'');clearTimeout(bt);bt=setTimeout(()=>b.className='',2300)}
+  const COLS=['#e2553f','#2a6fd6','#2f9a6a','#8e5bd6','#e08a12','#d6407f','#138d9c','#5b6472'];
+  function hash(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h}
+  function av(name,seed){return `<span class="av" style="background:${COLS[hash(seed??name)%8]}" aria-hidden="true">${esc(String(name||'?').trim().charAt(0)||'?')}</span>`}
+  return {setup,open,tone,muteBtn,banner,av};
+})();
+</script>
+
 <script>
 {
 const PREFIX='liargame-kr-room-';
 const MAX=8, MIN=3;
+// 카테고리별 제시어: e = 쉬운 단어, h = 어려운 단어
 const WORDS={
-  '음식':['김치찌개','떡볶이','삼겹살','비빔밥','짜장면','짬뽕','라면','치킨','피자','햄버거','초밥','냉면','순대','족발','갈비탕','김밥','만두','돈가스','불고기','칼국수','부대찌개','샌드위치','파스타','떡국'],
-  '동물':['호랑이','사자','코끼리','기린','토끼','고양이','강아지','펭귄','돌고래','상어','원숭이','판다','캥거루','다람쥐','부엉이','독수리','거북이','악어','하마','여우','늑대','고슴도치','낙타','얼룩말'],
-  '직업':['의사','간호사','소방관','경찰관','선생님','요리사','가수','배우','변호사','기자','택배기사','미용사','농부','어부','조종사','승무원','프로그래머','은행원','약사','건축가','운동선수','군인','디자이너','사진작가'],
-  '장소':['학교','병원','공항','도서관','놀이공원','영화관','편의점','찜질방','수영장','동물원','캠핑장','노래방','PC방','지하철역','백화점','교회','바닷가','스키장','결혼식장','시장','헬스장','미용실','캠퍼스','경찰서'],
-  '물건':['우산','칫솔','안경','냉장고','휴대폰','지갑','시계','가위','베개','이어폰','텀블러','선풍기','노트북','볼펜','거울','열쇠','리모컨','전자레인지','에어컨','손톱깎이','충전기','마스크','장갑','배낭'],
-  '스포츠':['축구','야구','농구','배구','탁구','테니스','배드민턴','골프','수영','태권도','유도','볼링','스키','마라톤','복싱','양궁','펜싱','당구','풋살','클라이밍','사이클','씨름','컬링','핸드볼'],
-  '과일·채소':['사과','바나나','딸기','수박','포도','귤','복숭아','참외','망고','파인애플','키위','감','당근','오이','양파','감자','고구마','브로콜리','토마토','배추','마늘','옥수수','버섯','블루베리'],
-  '나라·도시':['일본','중국','미국','프랑스','영국','이탈리아','호주','캐나다','브라질','이집트','인도','태국','베트남','스페인','독일','러시아','멕시코','스위스','뉴욕','파리','제주도','부산','도쿄','런던'],
-  '교통수단':['버스','지하철','택시','자전거','비행기','헬리콥터','배','기차','KTX','오토바이','킥보드','트럭','구급차','소방차','잠수함','열기구','케이블카','유람선','경운기','로켓','스쿠터','요트','고속버스','포크레인']
+  "음식":{e:["김치찌개", "떡볶이", "삼겹살", "비빔밥", "짜장면", "짬뽕", "라면", "치킨", "피자", "햄버거", "초밥", "냉면", "김밥", "만두", "돈가스", "불고기", "칼국수", "떡국", "된장찌개", "샌드위치"],h:["아귀찜", "감자탕", "닭갈비", "곱창", "육회", "콩국수", "추어탕", "순두부찌개", "월남쌈", "마라탕", "훠궈", "리소토", "타코", "케밥", "쌀국수", "해장국", "부대찌개", "수제비", "잡채", "보쌈"]},
+  "디저트·간식":{e:["아이스크림", "케이크", "초콜릿", "쿠키", "도넛", "붕어빵", "호떡", "팝콘", "솜사탕", "떡", "마카롱", "와플", "젤리", "사탕", "빙수", "푸딩", "과자", "요거트"],h:["티라미수", "크로플", "탕후루", "약과", "뻥튀기", "달고나", "에그타르트", "츄러스", "크레페", "슈크림", "양갱", "수정과", "식혜", "누룽지", "강정", "몽블랑", "판나코타", "타르트"]},
+  "동물":{e:["호랑이", "사자", "코끼리", "기린", "토끼", "고양이", "강아지", "펭귄", "돌고래", "상어", "원숭이", "판다", "캥거루", "다람쥐", "거북이", "악어", "하마", "여우", "늑대", "얼룩말"],h:["오리너구리", "나무늘보", "미어캣", "카멜레온", "아르마딜로", "해마", "불가사리", "코뿔소", "알파카", "스컹크", "수달", "두더지", "박쥐", "해파리", "고슴도치", "너구리", "가오리", "문어"]},
+  "직업":{e:["의사", "간호사", "소방관", "경찰관", "선생님", "요리사", "가수", "배우", "택배기사", "미용사", "농부", "조종사", "승무원", "은행원", "약사", "군인", "유튜버", "운동선수", "버스기사", "우체부"],h:["큐레이터", "소믈리에", "변리사", "감정평가사", "바리스타", "성우", "조향사", "속기사", "도선사", "세무사", "수의사", "플로리스트", "스턴트맨", "웹툰작가", "경매사", "통역사", "항해사", "파티시에"]},
+  "장소":{e:["학교", "병원", "공항", "도서관", "놀이공원", "영화관", "편의점", "찜질방", "수영장", "동물원", "노래방", "PC방", "지하철역", "백화점", "바닷가", "스키장", "결혼식장", "시장", "헬스장", "미용실"],h:["장례식장", "세탁소", "법원", "천문대", "수족관", "등대", "경마장", "교도소", "양로원", "기숙사", "무인도", "세차장", "골프장", "주유소", "우체국", "방송국", "박물관", "야구장"]},
+  "물건":{e:["우산", "칫솔", "안경", "냉장고", "휴대폰", "지갑", "시계", "가위", "베개", "이어폰", "선풍기", "노트북", "볼펜", "거울", "열쇠", "리모컨", "마스크", "장갑", "배낭", "컵"],h:["스테이플러", "돋보기", "나침반", "손톱깎이", "효자손", "구둣주걱", "모래시계", "체온계", "깔때기", "병따개", "줄자", "도장", "부채", "메트로놈", "압정", "돗자리", "고무장갑", "옷핀"]},
+  "집안 물건":{e:["소파", "침대", "식탁", "의자", "옷장", "이불", "수건", "냄비", "프라이팬", "숟가락", "젓가락", "접시", "전등", "커튼", "휴지", "빗자루", "쓰레기통", "달력"],h:["국자", "도마", "뒤집개", "행주", "수세미", "빨래건조대", "옷걸이", "신발장", "방석", "발매트", "커튼봉", "콘센트", "멀티탭", "두꺼비집", "베란다", "환풍기", "밀대", "반짇고리"]},
+  "가전·전자":{e:["텔레비전", "세탁기", "에어컨", "전자레인지", "청소기", "밥솥", "드라이기", "다리미", "컴퓨터", "프린터", "카메라", "태블릿", "스피커", "정수기", "토스터", "믹서기"],h:["식기세척기", "제습기", "공기청정기", "음식물처리기", "빔프로젝터", "전기장판", "가습기", "에어프라이어", "로봇청소기", "의류관리기", "안마의자", "전기포트", "식품건조기", "무선충전기", "보조배터리", "전동칫솔"]},
+  "스포츠":{e:["축구", "야구", "농구", "배구", "탁구", "테니스", "배드민턴", "골프", "수영", "태권도", "볼링", "스키", "마라톤", "복싱", "양궁", "당구", "씨름", "유도", "피구"],h:["컬링", "펜싱", "카누", "봅슬레이", "크리켓", "럭비", "스쿼시", "조정", "수구", "하키", "세팍타크로", "철인3종", "승마", "사격", "역도", "스켈레톤", "다이빙", "리듬체조"]},
+  "과일·채소":{e:["사과", "바나나", "딸기", "수박", "포도", "귤", "복숭아", "참외", "망고", "파인애플", "키위", "감", "당근", "오이", "양파", "감자", "고구마", "토마토", "배추", "옥수수"],h:["두리안", "석류", "무화과", "리치", "아보카도", "용과", "자몽", "패션프루트", "아스파라거스", "비트", "콜라비", "셀러리", "연근", "우엉", "가지", "브로콜리", "파프리카", "깻잎"]},
+  "나라·도시":{e:["일본", "중국", "미국", "프랑스", "영국", "이탈리아", "호주", "캐나다", "브라질", "인도", "태국", "베트남", "스페인", "독일", "러시아", "멕시코", "제주도", "부산", "서울", "뉴욕"],h:["아이슬란드", "몽골", "페루", "모로코", "핀란드", "케냐", "쿠바", "네팔", "튀르키예", "이집트", "포르투갈", "아르헨티나", "뉴질랜드", "싱가포르", "두바이", "하와이", "경주", "울릉도"]},
+  "교통수단":{e:["버스", "지하철", "택시", "자전거", "비행기", "기차", "배", "오토바이", "트럭", "구급차", "소방차", "경찰차", "킥보드", "헬리콥터", "KTX", "유람선", "고속버스", "스쿠터"],h:["잠수함", "열기구", "케이블카", "모노레일", "요트", "경운기", "포크레인", "지게차", "곤돌라", "인력거", "썰매", "패러글라이더", "트램", "카약", "로켓", "마차", "견인차", "레미콘"]},
+  "회사생활":{e:["회의실", "야근", "회식", "연차", "월급날", "출장", "보고서", "점심시간", "퇴근", "명함", "사원증", "복사기", "엘리베이터", "커피", "팀장님", "신입사원", "출근길", "워크숍"],h:["결재판", "인사평가", "탕비실", "화상회의", "주간보고", "반차", "법인카드", "경조사", "재택근무", "사내 동호회", "이직", "송년회", "연말정산", "야유회", "시말서", "비품 신청", "정년퇴직", "회의록"]},
+  "학교생활":{e:["칠판", "급식", "숙제", "교과서", "시험", "방학", "소풍", "운동회", "체육복", "필통", "지우개", "졸업식", "입학식", "수학여행", "반장", "짝꿍", "도시락", "교복"],h:["가정통신문", "생활기록부", "조회", "야간자율학습", "수행평가", "학예회", "교무실", "보건실", "방과후수업", "급식당번", "실내화", "수능", "모의고사", "교생", "출석부", "과학실", "매점", "대청소"]},
+  "취미":{e:["독서", "낚시", "등산", "요리", "게임", "노래", "춤", "그림", "사진", "여행", "캠핑", "영화감상", "뜨개질", "자전거", "산책", "볼링", "골프", "수영"],h:["서예", "도예", "목공", "캘리그라피", "프라모델", "퍼즐", "가드닝", "스쿠버다이빙", "클라이밍", "필라테스", "요가", "커피 로스팅", "블록 조립", "보드게임", "우표 수집", "천체관측", "베이킹", "마술"]},
+  "날씨·자연":{e:["비", "눈", "바람", "무지개", "태풍", "번개", "천둥", "구름", "해", "달", "별", "안개", "우박", "장마", "폭염", "산", "강", "바다", "꽃", "나무"],h:["오로라", "황사", "서리", "이슬", "빙하", "화산", "사막", "폭포", "동굴", "갯벌", "일식", "유성우", "신기루", "눈사태", "해일", "계곡", "습지", "고드름"]},
+  "옷·패션":{e:["바지", "치마", "티셔츠", "청바지", "모자", "양말", "운동화", "코트", "패딩", "장갑", "목도리", "넥타이", "가방", "잠옷", "수영복", "우비", "원피스", "반바지"],h:["멜빵", "베레모", "하이힐", "샌들", "슬리퍼", "카디건", "조끼", "후드티", "트렌치코트", "넥워머", "커프스", "귀마개", "스카프", "레깅스", "한복", "턱시도", "부츠", "벨트"]},
+  "악기·음악":{e:["피아노", "기타", "드럼", "바이올린", "플루트", "하모니카", "리코더", "트럼펫", "탬버린", "실로폰", "캐스터네츠", "마이크", "북", "심벌즈"],h:["첼로", "하프", "오보에", "클라리넷", "색소폰", "튜바", "우쿨렐레", "아코디언", "가야금", "거문고", "장구", "꽹과리", "해금", "대금", "팀파니", "콘트라베이스", "오르간", "마림바"]},
+  "기념일·행사":{e:["생일", "크리스마스", "설날", "추석", "어린이날", "어버이날", "결혼식", "졸업식", "돌잔치", "새해", "핼러윈", "밸런타인데이", "여름휴가", "운동회", "소풍", "불꽃놀이"],h:["칠순잔치", "백일잔치", "환갑", "집들이", "상견례", "동창회", "제사", "성년의날", "빼빼로데이", "화이트데이", "한글날", "식목일", "현충일", "정월대보름", "단오", "동지", "광복절", "송년회"]},
+  "우주·과학":{e:["태양", "달", "지구", "별", "우주선", "로켓", "외계인", "망원경", "화성", "토성", "별자리", "블랙홀", "인공위성", "우주비행사", "현미경", "자석", "로봇", "공룡"],h:["은하수", "혜성", "소행성", "성운", "중력", "월식", "초신성", "우주정거장", "목성", "명왕성", "광년", "DNA", "원자", "무중력", "시험관", "화석", "반도체", "레이저"]},
+  "캠핑·여행":{e:["텐트", "캠프파이어", "바비큐", "여권", "캐리어", "비행기표", "호텔", "기념품", "지도", "선글라스", "튜브", "침낭", "랜턴", "아이스박스", "사진", "리조트"],h:["타프", "버너", "해먹", "코펠", "야전침대", "환전", "면세점", "시차", "게스트하우스", "배낭여행", "렌터카", "차박", "글램핑", "등산스틱", "휴게소", "캠핑의자", "모기향", "마시멜로"]},
+  "놀이·게임":{e:["숨바꼭질", "술래잡기", "가위바위보", "윷놀이", "공기놀이", "딱지치기", "제기차기", "팽이", "연날리기", "줄다리기", "끝말잇기", "보물찾기", "얼음땡", "바둑", "체스", "오목"],h:["비석치기", "사방치기", "고무줄놀이", "땅따먹기", "무궁화꽃이 피었습니다", "투호", "마피아게임", "스피드퀴즈", "몸으로 말해요", "수건돌리기", "꼬리잡기", "구슬치기", "닭싸움", "눈싸움", "팔씨름", "실뜨기"]},
+  "영화·드라마 장르":{e:["공포", "로맨스", "코미디", "액션", "SF", "애니메이션", "뮤지컬", "다큐멘터리", "판타지", "좀비", "재난", "히어로", "사극", "추리"],h:["스릴러", "무협", "서부극", "범죄", "느와르", "스포츠", "성장물", "법정물", "의학 드라마", "타임슬립", "로드무비", "블랙코미디", "모큐멘터리", "전쟁", "첩보", "오컬트"]},
+  "신체":{e:["눈", "코", "입", "귀", "손", "발", "머리", "다리", "팔", "손가락", "발가락", "무릎", "어깨", "배", "등", "이빨", "머리카락", "목"],h:["쇄골", "보조개", "정강이", "겨드랑이", "팔꿈치", "발뒤꿈치", "귓불", "인중", "관자놀이", "손톱", "눈썹", "속눈썹", "갈비뼈", "엄지발가락", "콧구멍", "볼", "턱", "허벅지"]}
 };
 const CATS=Object.keys(WORDS);
 
@@ -155,7 +253,9 @@ const norm=s=>String(s||'').replace(/\s+/g,'').toLowerCase();
 let cid=store.get('lg-cid');if(!cid){cid=Math.random().toString(36).slice(2,12);store.set('lg-cid',cid)}
 const room=new URLSearchParams(location.search).get('room');
 if(store.get('lg-nick'))$('nick').value=store.get('lg-nick');
-$('catSel').innerHTML='<option value="random">랜덤</option>'+CATS.map(c=>`<option>${c}</option>`).join('');
+$('catSel').innerHTML='<option value="random">랜덤</option>'+CATS.map(c=>`<option value="${c}">${c} (${WORDS[c].e.length+WORDS[c].h.length})</option>`).join('')+'<option value="custom">직접 입력</option>';
+$('catSel').onchange=()=>$('customBox').classList.toggle('hide',$('catSel').value!=='custom');
+try{const cw=localStorage.getItem('lg-custom');if(cw){const o=JSON.parse(cw);$('customName').value=o.n||'';$('customWords').value=o.w||''}}catch(e){}
 
 let peer=null,isHost=false,hostConn=null,V=null,cardOpen=false,myVote=null,lastPhaseKey='';
 const H={room:null,players:[],watchers:new Map(),st:null,scores:{},chat:[]};
@@ -189,11 +289,12 @@ function mqOpen(idx,opts,onOk,onFail){
   c.on('error',()=>{});
 }
 // 방장
-function createRoom(){
+function createRoom(forced){
   const name=getNick();if(!name)return;
   if(typeof mqtt==='undefined'){notice('연결 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.');return}
   isHost=true;status('방 만드는 중…');$('createBtn').disabled=true;
-  const code=Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');
+  const code=(typeof forced==='string'&&/^[a-z0-9]{6}$/.test(forced))?forced:Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');
+  try{localStorage.setItem('bg-nick',name)}catch(e){}
   const tryIdx=i=>{
     if(i>=BROKERS.length){$('createBtn').disabled=false;isHost=false;status('연결 실패');notice('연결 서버에 접속하지 못했습니다. 네트워크를 확인하고 다시 시도해 주세요.');return}
     mqOpen(i,{},c=>{
@@ -205,7 +306,7 @@ function createRoom(){
       setInterval(hostTick,5000);
     },()=>tryIdx(i+1));
   };
-  tryIdx(0);
+  tryIdx(typeof forced==='string'?urlB:0);
 }
 function connOf(id){return conns[id]||(conns[id]={_cid:id,open:true,send:m=>pub(TOP.c(H.room,id),m),close(){}})}
 function hostRecv(d){
@@ -227,7 +328,8 @@ function hostTick(){
 function joinRoom(){
   const name=getNick();if(!name)return;
   if(typeof mqtt==='undefined'){notice('연결 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.');return}
-  status('접속 중…');notice('');$('joinBtn').disabled=true;
+  status('접속 중…');if(QS.get('auto')!=='1')notice('');$('joinBtn').disabled=true;
+  try{localStorage.setItem('bg-nick',name)}catch(e){}
   if(mq){try{mq.end(true)}catch(e){}mq=null}
   const hello=()=>pub(TOP.h(room),{type:'hello',from:cid,cid,name});
   mqOpen(urlB,{will:{topic:TOP.h(room),payload:JSON.stringify({type:'bye',from:cid}),qos:0,retain:false}},c=>{
@@ -242,9 +344,11 @@ function joinRoom(){
       else if(d.type==='err')say(d.msg);
       else if(d.type==='full')notice('방이 가득 찼습니다.');
       else if(d.type==='rehello')hello();
+      else if(d.type==='goto'&&typeof d.url==='string'&&/^[a-z-]+\.html\?room=[a-z0-9]{6}&b=\d&auto=1$/.test(d.url)){notice(`방장이 ${d.game||'다른 게임'}(으)로 이동합니다. 따라가는 중…`);setTimeout(()=>location.href=d.url,300)}
     });
     hostSeen=Date.now();
-    setTimeout(()=>{if(!V){$('joinBtn').disabled=false;status('응답 없음');notice('방장에게 연결하지 못했습니다. 방장이 방을 열어 둔 상태인지, 초대 링크를 그대로 열었는지 확인하고 [참가하기]를 다시 눌러 주세요.')}},10000);
+    const helloT=setInterval(()=>{if(V)clearInterval(helloT);else hello()},2000);setTimeout(()=>clearInterval(helloT),30000);
+    setTimeout(()=>{if(!V){$('joinBtn').disabled=false;status('응답 없음');notice('방장에게 연결하지 못했습니다. 방장이 방을 열어 둔 상태인지, 초대 링크를 그대로 열었는지 확인하고 [참가하기]를 다시 눌러 주세요.')}},20000);
     clearInterval(pingTimer);
     pingTimer=setInterval(()=>{
       pub(TOP.h(room),{type:'ping',from:cid});
@@ -252,6 +356,45 @@ function joinRoom(){
     },5000);
   },()=>{$('joinBtn').disabled=false;status('연결 실패');notice('연결 서버에 접속하지 못했습니다. 네트워크를 확인하고 다시 시도해 주세요.')});
 }
+// ---------- 홈 / 게임 바꾸기 ----------
+const GAMES=[['davinci-code.html','다빈치코드','2~4명'],['rummikub.html','루미큐브','2~4명'],['liar-game.html','라이어게임','3~8명'],['catch-mind.html','캐치마인드','2~8명'],['omok.html','오목','2명']];
+const HERE=(location.pathname.split('/').pop()||'').replace(/\.html$/,'')+'.html';
+const QS=new URLSearchParams(location.search);
+let moving=false;
+function moveAll(file){
+  if(!isHost||!H.room)return;
+  moving=true;
+  const code=Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join(''),b=H.b||0;
+  const url=file+'?room='+code+'&b='+b+'&auto=1';
+  for(const p of H.players)if(p.conn)p.conn.send({type:'goto',url,game:(GAMES.find(g=>g[0]===file)||[])[1]});
+  for(const [,w] of H.watchers)w.conn.send({type:'goto',url,game:(GAMES.find(g=>g[0]===file)||[])[1]});
+  setTimeout(()=>{location.href=file+'?host='+code+'&b='+b},600);
+}
+function openSwitch(){
+  const inRoom=!!V,others=isHost&&H.players.filter(p=>p.cid!==cid&&p.online).length;
+  const list=GAMES.filter(g=>g[0]!==HERE);
+  let html=`<button class="tclose" id="swX" aria-label="닫기">×</button><h2 style="font-size:26px;margin:0 0 6px">다른 게임으로</h2>`;
+  if(isHost&&others)html+=`<p class="sub" style="margin:0 0 12px">지금 방에 ${others}명이 함께 있어요. <b>다 같이 이동</b>을 누르면 모두 새 게임 방으로 자동으로 옮겨집니다.</p>`;
+  else if(inRoom&&!isHost)html+=`<p class="sub" style="margin:0 0 12px">혼자 이동하면 지금 방에서 나가게 돼요. 다 같이 옮기려면 방장에게 “게임 바꾸기 → 다 같이 이동”을 부탁하세요.</p>`;
+  html+=`<div style="display:grid;gap:8px">`+list.map(g=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;flex-wrap:wrap"><span><b>${g[1]}</b> <span class="sub" style="font-size:13px">${g[2]}</span></span><span style="display:flex;gap:6px">${isHost&&others?`<button data-all="${g[0]}">다 같이 이동</button>`:''}<a href="${g[0]}" class="swgo ${isHost&&others?'ghost':''}">${isHost&&others?'혼자':'이동'}</a></span></div>`).join('')+`</div>`+
+    `<div style="margin-top:12px;text-align:center"><a href="./" class="swgo ghost">홈 (게임 목록)</a></div>`;
+  const box=document.getElementById('swBox');box.innerHTML=html;
+  document.getElementById('swPanel').classList.remove('hide');
+  box.querySelector('#swX').onclick=closeSwitch;
+  box.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{b.textContent='이동 중…';moveAll(b.dataset.all)});
+}
+function closeSwitch(){document.getElementById('swPanel').classList.add('hide')}
+document.getElementById('switchBtn').onclick=openSwitch;
+document.getElementById('swPanel').addEventListener('click',e=>{if(e.target.id==='swPanel')closeSwitch()});
+// 다른 게임에서 넘어올 때: 닉네임 이어받고 자동으로 방 만들기 / 참가
+try{if(!$('nick').value&&localStorage.getItem('bg-nick'))$('nick').value=localStorage.getItem('bg-nick')}catch(e){}
+$('nick').addEventListener('change',()=>{try{localStorage.setItem('bg-nick',$('nick').value.trim())}catch(e){}});
+setTimeout(()=>{
+  if(!$('nick').value.trim())return;
+  if(QS.get('host'))createRoom(QS.get('host'));
+  else if(room&&QS.get('auto')==='1'){notice('방장을 따라 이동했어요. 자동으로 입장하는 중…');joinRoom()}
+},0);
+
 function send(a){if(isHost)handle(cid,a);else pub(TOP.h(room),{type:'act',from:cid,...a})}
 
 function onHostData(conn,d){
@@ -297,9 +440,10 @@ function award(st){
   if(st.winner==='liar')H.scores[st.liar]=(H.scores[st.liar]||0)+3;
   else st.seats.forEach(s=>{if(s.uid!==st.liar)H.scores[s.uid]=(H.scores[s.uid]||0)+1});
 }
+function toDiscuss(st){if(st.discuss){st.phase='discuss';st.deadline=Date.now()+st.discuss*1000}else st.phase='vote'}
 function advanceSpeaker(st){
   st.speak++;
-  if(st.speak>=st.order.length*st.rounds){st.phase='vote'}
+  if(st.speak>=st.order.length*st.rounds)toDiscuss(st);
 }
 
 function handle(actor,a){
@@ -314,10 +458,20 @@ function handle(actor,a){
     for(const [id,w] of H.watchers){if(seated.length<MAX){const p={cid:id,name:w.name,online:true,conn:w.conn};H.players.push(p);seated.push(p);H.watchers.delete(id)}}
     if(seated.length<MIN)return errTo(actor,`최소 ${MIN}명이 필요합니다.`);
     H.players=seated;
-    const cat=CATS.includes(a.cat)?a.cat:CATS[Math.floor(Math.random()*CATS.length)];
-    const [w1,w2]=shuffle([...WORDS[cat]]);
+    let cat,list,level;
+    if(a.cat==='custom'){
+      list=[...new Set(String(a.words||'').split(/[,\n]/).map(w=>w.trim().slice(0,20)).filter(Boolean))].slice(0,200);
+      if(list.length<3)return errTo(actor,'직접 입력 단어를 3개 이상 넣어 주세요.');
+      cat=String(a.catName||'').trim().slice(0,12)||'직접 입력';
+      level='custom';
+    }else{
+      cat=CATS.includes(a.cat)?a.cat:CATS[Math.floor(Math.random()*CATS.length)];
+      level=a.diff==='e'||a.diff==='h'?a.diff:(Math.random()<.5?'e':'h');
+      list=WORDS[cat][level];
+    }
+    const [w1,w2]=shuffle([...list]);
     const order=shuffle(seated.map(p=>p.cid));
-    st=H.st={phase:'card',cat,word:w1,fake:w2,mode:a.mode==='fool'?'fool':'normal',rounds:a.rounds==2?2:1,
+    st=H.st={phase:'card',cat,level,diff:level==='custom'?'custom':a.diff==='e'||a.diff==='h'?a.diff:'mix',word:w1,fake:w2,mode:a.mode==='fool'?'fool':'normal',rounds:a.rounds==2?2:1,discuss:[0,60,90,120,180].includes(a.disc|0)?a.disc|0:0,deadline:0,
       seats:seated.map(p=>({uid:p.cid,name:p.name})),liar:order[Math.floor(Math.random()*order.length)],
       order,speak:0,hints:[],votes:{},accused:null,tie:false,guess:null,winner:null,awarded:false};
     H.chat=[];
@@ -341,6 +495,7 @@ function handle(actor,a){
     if(a.a==='skip'&&actor===cid){st.hints.push({u:cur,text:'(건너뜀)'});advanceSpeaker(st);return broadcast()}
     if(a.a==='toVote'&&actor===cid){st.phase='vote';return broadcast()}
   }
+  if(st.phase==='discuss'&&a.a==='toVote'&&actor===cid){st.phase='vote';return broadcast()}
   if(st.phase==='vote'){
     if(a.a==='vote'&&seated){
       const t=String(a.target);
@@ -379,7 +534,7 @@ function viewFor(viewer){
       else card={cat:st.cat,word:st.word};
     }
     const c=tally(st);
-    v.game={cat:st.cat,mode:st.mode,rounds:st.rounds,seats:st.seats,order:st.order,speak:st.speak,
+    v.game={cat:st.cat,diff:st.diff,level:done?st.level:null,mode:st.mode,rounds:st.rounds,seats:st.seats,order:st.order,speak:st.speak,discuss:st.discuss,left:st.phase==='discuss'?Math.max(0,st.deadline-Date.now()):null,
       cur:st.phase==='describe'?st.order[st.speak%st.order.length]:null,
       hints:st.hints,card,seated,
       voted:Object.keys(st.votes),myVote:st.votes[viewer]||null,
@@ -404,41 +559,49 @@ function showHome(){['lobby','game','chat','hostBar'].forEach(i=>$(i).classList.
 const nm=u=>(V.game?.seats.find(s=>s.uid===u)||V.players.find(p=>p.cid===u)||{}).name||'?';
 const mask=`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M10 38c10-10 25-12 40-6 15-6 30-4 40 6-2 18-14 30-28 30-6 0-9-4-12-8-3 4-6 8-12 8-14 0-26-12-28-30z" fill="currentColor"/><ellipse cx="32" cy="45" rx="9" ry="6" fill="var(--y)"/><ellipse cx="68" cy="45" rx="9" ry="6" fill="var(--y)"/></svg>`;
 
-function cardHTML(g){
+function cardHTML(g,id='cardEl'){
   if(!g.card)return `<p class="sub">이번 판은 관전 중입니다. 다음 판부터 참가할 수 있습니다.</p>`;
-  if(!cardOpen)return `<div class="cardwrap"><div class="card closed" id="cardEl" role="button" tabindex="0" aria-label="카드 열기"><div>${mask}<div class="word" style="font-size:30px">카드 보기</div><div class="cat">다른 사람이 화면을 못 보게 하고 누르세요</div></div></div></div>`;
   const c=g.card;
-  if(c.liar)return `<div class="cardwrap"><div class="card liar" id="cardEl" role="button" tabindex="0" aria-label="카드 닫기"><div><div class="cat">카테고리 · ${esc(c.cat)}</div><div class="word">당신은<br>라이어</div><div class="cat">제시어를 모릅니다. 들키지 마세요!</div></div><div class="hint">누르면 다시 가려집니다</div></div></div>`;
-  return `<div class="cardwrap"><div class="card" id="cardEl" role="button" tabindex="0" aria-label="카드 닫기"><div><div class="cat">카테고리 · ${esc(c.cat)}</div><div class="word">${esc(c.word)}</div><div class="cat">라이어에게 들키지 않게 설명하세요</div></div><div class="hint">누르면 다시 가려집니다</div></div></div>`;
+  const front=c.liar
+    ?`<div class="face front liar"><div><div class="cat">카테고리 · ${esc(c.cat)}</div><div class="word">당신은<br>라이어</div><div class="cat">제시어를 모릅니다. 남의 설명을 듣고 눈치껏 맞춰 보세요!</div></div><div class="hint">누르면 다시 가려집니다</div></div>`
+    :`<div class="face front"><div><div class="cat">카테고리 · ${esc(c.cat)}</div><div class="word">${esc(c.word)}</div><div class="cat">라이어가 눈치채지 못하게 설명하세요</div></div><div class="hint">누르면 다시 가려집니다</div></div>`;
+  return `<div class="cardwrap"><div class="card ${cardOpen?'open':''}" id="${id}" data-card="1" role="button" tabindex="0" aria-label="${cardOpen?'카드 가리기':'카드 열기'}"><div class="in"><div class="face back"><div>${mask}<div class="word" style="font-size:30px">카드 보기</div><div class="cat">옆 사람이 못 보게 하고 누르세요</div></div></div>${front}</div></div></div>`;
 }
 function orderHTML(g){
   const total=g.order.length*g.rounds;
   return `<div class="order">${Array.from({length:total},(_,i)=>{
     const u=g.order[i%g.order.length], h=g.hints[i], now=i===g.speak&&V.phase==='describe';
-    return `<div class="o ${now?'now':''}"><span class="n">${i+1}</span><div><b>${esc(nm(u))}${u===V.me?' (나)':''}</b><div class="txt">${h?`<b>“${esc(h.text)}”</b>`:now?'설명하는 중…':'대기'}</div></div></div>`;
+    return `<div class="o ${now?'cur':''}">${UX.av(nm(u),u)}<div><b>${i+1}. ${esc(nm(u))}${u===V.me?' (나)':''}</b><div class="txt">${h?`<b>“${esc(h.text)}”</b>`:now?'설명하는 중…':'대기'}</div></div></div>`;
   }).join('')}</div>`;
 }
 function stageHTML(){
   const g=V.game, ph=V.phase;
-  const head=`<p class="sub" style="margin:0 0 6px">카테고리 <b>${esc(g.cat)}</b> · ${g.mode==='fool'?'바보 모드':'일반 모드'} · ${g.seats.length}명</p>`;
-  if(ph==='card')return head+`<h2>카드를 확인하세요</h2>${cardHTML(g)}<p class="sub" style="text-align:center">${isHost?'모두 확인했으면 [설명 시작]을 누르세요.':'방장이 설명을 시작할 때까지 기다려 주세요.'}</p>${isHost?'<div class="row" style="justify-content:center"><button data-a="begin">설명 시작</button></div>':''}`;
+  const head=`<p class="sub" style="margin:0 0 6px">카테고리 <b>${esc(g.cat)}</b> · ${{e:'쉬운 단어',h:'어려운 단어',mix:'난이도 섞어서'}[g.diff]||''} · ${g.mode==='fool'?'바보 모드':'일반 모드'} · ${g.seats.length}명</p>`;
+  if(ph==='card')return head+`<div class="now">지금 할 일: 카드를 눌러 내 제시어를 확인하기</div>${cardHTML(g)}<p class="sub" style="text-align:center">${isHost?'모두 확인했으면 [설명 시작]을 누르세요.':'방장이 설명을 시작할 때까지 기다려 주세요.'}</p>${isHost?'<div class="row" style="justify-content:center"><button data-a="begin">설명 시작</button></div>':''}`;
   if(ph==='describe'){
     const mine=g.cur===V.me;
-    return head+`<h2>${mine?'내 차례! 제시어를 한 마디로 설명하세요':esc(nm(g.cur))+' 님이 설명 중'}</h2>
+    return head+`<div class="now ${mine?'':'wait'}">${mine?'지금 할 일: 제시어를 한 마디로 설명하기 (너무 쉽게도, 너무 어렵게도 말고!)':esc(nm(g.cur))+' 님이 설명 중 · 누가 어색한지 잘 들어 보세요'}</div>
       ${mine?`<form class="row" id="hintForm"><input id="hintIn" maxlength="40" placeholder="예: 여름에 자주 먹어요" style="flex:1" aria-label="설명"><button>제출</button><button type="button" class="ghost" data-a="spoken">말로 했어요</button></form>`:''}
       ${orderHTML(g)}
-      ${g.card?`<details><summary>내 카드 다시 보기</summary>${cardHTML(g)}</details>`:''}
+      ${g.card?`<details><summary>내 카드 다시 보기</summary>${cardHTML(g,'cardEl2')}</details>`:''}
       ${isHost?'<div class="row"><button class="ghost" data-a="skip">지금 차례 건너뛰기</button><button class="ghost" data-a="toVote">바로 투표로</button></div>':''}`;
+  }
+  if(ph==='discuss'){
+    return head+`<div class="now">토론 시간: 누가 라이어 같은지 이야기해 보세요</div>
+      <div class="meter"><i id="discBar" style="width:100%"></i></div><p class="sub" id="discTxt" style="margin:0 0 8px"></p>
+      <p class="sub">채팅이나 통화로 의심 가는 설명을 따져 보세요. 시간이 끝나면 자동으로 투표가 시작됩니다.</p>
+      ${orderHTML(g)}
+      ${isHost?'<div class="row"><button data-a="toVote">바로 투표 시작</button></div>':''}`;
   }
   if(ph==='vote'){
     const iv=g.seated, mv=g.myVote;
-    return head+`<h2>라이어는 누구일까요?</h2><p class="sub">${iv?(mv?`${esc(nm(mv))} 님에게 투표했습니다. 바꾸려면 다른 사람을 누르세요.`:'라이어라고 생각하는 사람을 누르세요.'):'관전 중'} · ${g.voted.length}/${g.seats.length}명 투표 완료</p>
-      <div class="votes">${g.seats.map(s=>`<button data-vote="${esc(s.uid)}" class="${mv===s.uid?'sel':''}" ${!iv||s.uid===V.me?'disabled':''}><span>${esc(s.name)}${s.uid===V.me?' (나)':''}</span>${g.voted.includes(s.uid)?'<span class="c">투표함</span>':''}</button>`).join('')}</div>
+    return head+`<div class="now">지금 할 일: 라이어라고 생각하는 사람에게 투표</div><p class="sub">${iv?(mv?`${esc(nm(mv))} 님에게 투표했습니다. 바꾸려면 다른 사람을 누르세요.`:'라이어라고 생각하는 사람을 누르세요.'):'관전 중'} · ${g.voted.length}/${g.seats.length}명 투표 완료</p>
+      <div class="votes">${g.seats.map(s=>`<button data-vote="${esc(s.uid)}" class="${mv===s.uid?'sel':''}" ${!iv||s.uid===V.me?'disabled':''}><span>${UX.av(s.name,s.uid)}${esc(s.name)}${s.uid===V.me?' (나)':''}</span>${g.voted.includes(s.uid)?'<span class="c">투표함</span>':''}</button>`).join('')}</div>
       ${orderHTML(g)}
       ${isHost?'<div class="row"><button class="ghost" data-a="closeVote">투표 마감</button></div>':''}`;
   }
   const counts=g.counts||{};
-  const tallyHTML=`<div class="votes">${[...g.seats].sort((a,b)=>(counts[b.uid]||0)-(counts[a.uid]||0)).map(s=>`<button disabled style="opacity:1"><span>${esc(s.name)}${s.uid===g.liar&&ph==='result'?' · 라이어':''}</span><span class="c">${counts[s.uid]||0}표</span></button>`).join('')}</div>`;
+  const tallyHTML=`<div class="votes">${[...g.seats].sort((a,b)=>(counts[b.uid]||0)-(counts[a.uid]||0)).map(s=>`<button disabled style="opacity:1"><span>${UX.av(s.name,s.uid)}${esc(s.name)}${s.uid===g.liar&&ph==='result'?' · 라이어':''}</span><span class="c">${counts[s.uid]||0}표</span></button>`).join('')}</div>`;
   if(ph==='guess'){
     return head+`<h2>${esc(nm(g.liar))} 님이 지목되었습니다</h2><p class="big lose">라이어 맞음!</p>
       ${g.amLiar?`<p>마지막 기회입니다. 제시어를 맞히면 승리합니다.</p><form class="row" id="guessForm"><input id="guessIn" maxlength="20" placeholder="제시어" style="flex:1" aria-label="제시어 추측"><button>정답 제출</button></form>`:'<p class="sub">라이어가 제시어를 추측하고 있습니다…</p>'}
@@ -452,12 +615,32 @@ function stageHTML(){
     else why=`라이어가 지목됐고, 추측한 단어는 “${esc(g.guess)}”${liarWin?(g.accepted?' — 방장이 정답으로 인정':' — 정답!'):' — 틀렸습니다.'}`;
     return head+`<p class="big ${liarWin?'lose':'win'}">${liarWin?'라이어 승리':'시민 승리'}</p>
       ${g.seated?`<p style="margin:0;font-weight:700">${iWin?'이겼습니다!':'졌습니다'}</p>`:''}
-      <p>라이어는 <b>${esc(nm(g.liar))}</b> 님, 제시어는 <b>${esc(g.word)}</b>${g.fake?` (라이어 카드: ${esc(g.fake)})`:''}였습니다.<br><span class="sub">${why}</span></p>
+      <p>라이어는 <b>${esc(nm(g.liar))}</b> 님, 제시어는 <b>${esc(g.word)}</b>${g.level==='e'?' (쉬움)':g.level==='h'?' (어려움)':''}${g.fake?` (라이어 카드: ${esc(g.fake)})`:''}였습니다.<br><span class="sub">${why}</span></p>
       ${isHost&&!liarWin&&g.guess?'<div class="row"><button class="ghost" data-a="accept">라이어 답을 정답으로 인정</button></div>':''}
       ${tallyHTML}${orderHTML(g)}
       ${isHost?'<div class="row"><button data-a="next">다음 판 (대기실로)</button></div>':'<p class="sub">방장이 다음 판을 시작할 때까지 기다려 주세요.</p>'}`;
   }
   return '';
+}
+let prevPh='lobby',prevCur=null,discLeft=0,discTotal=0;
+function tickDisc(){
+  const bar=$('discBar');if(!bar||!discLeft)return;
+  const left=Math.max(0,discLeft-Date.now()),sec=Math.ceil(left/1000);
+  bar.style.width=(left/(discTotal*1000)*100)+'%';
+  $('discTxt').textContent=`남은 시간 ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+}
+setInterval(tickDisc,250);
+function feedback(){
+  const g=V.game,ph=V.phase;
+  if(ph!==prevPh){
+    if(ph==='card'){UX.tone('deal');UX.banner('카드가 나눠졌어요','')}
+    if(ph==='discuss')UX.banner('토론 시간!','');
+    if(ph==='vote'){UX.tone('turn');UX.banner('투표 시작!','')}
+    if(ph==='guess'){UX.tone('bad');UX.banner(`${nm(g.liar)} 님이 라이어였습니다!`,'bad')}
+    if(ph==='result'){const lw=g.winner==='liar';UX.tone(lw===(V.me===g.liar)?'win':'bad');UX.banner(lw?'라이어 승리!':'시민 승리!',lw?'bad':'good')}
+  }
+  if(ph==='describe'&&g.cur===V.me&&prevCur!==V.me){UX.tone('turn');UX.banner('내가 설명할 차례!','')}
+  prevPh=ph;prevCur=ph==='describe'?g.cur:null;
 }
 function render(){
   if(!V)return;
@@ -473,10 +656,11 @@ function render(){
   cl.innerHTML=V.chat.length?V.chat.map(m=>`<li><b>${esc(m.name)}</b>${esc(m.text)}</li>`).join(''):'<li class="sub">음성 통화 없이 할 때 토론용으로 쓰세요.</li>';
   if(atBottom)cl.scrollTop=cl.scrollHeight;
   if(!playing){
+    prevPh='lobby';
     $('link').textContent=inviteURL(V.room);
     $('copyBtn').classList.toggle('hide',!isHost);
     const n=V.players.length;
-    $('seats').innerHTML=Array.from({length:MAX},(_,i)=>{const p=V.players[i];return p?`<div class="seat on"><b>${esc(p.name)}</b>${p.cid===V.hostCid?' · 방장':''}${p.cid===V.me?' (나)':''}<span class="pt">${V.scores[p.cid]||0}점</span></div>`:`<div class="seat"><span style="color:var(--soft)">빈 자리</span></div>`}).join('');
+    $('seats').innerHTML=Array.from({length:MAX},(_,i)=>{const p=V.players[i];return p?`<div class="seat on">${UX.av(p.name,p.cid)}<b>${esc(p.name)}</b>${p.cid===V.hostCid?' · 방장':''}${p.cid===V.me?' (나)':''}<span class="pt">${V.scores[p.cid]||0}점</span></div>`:`<div class="seat"><span style="color:var(--soft)">빈 자리</span></div>`}).join('');
     $('lobbyDesc').textContent=(isHost?`초대 링크를 카카오톡 등으로 보내세요. ${MIN}명 이상 모이면 시작할 수 있습니다. 게임 중에는 이 창을 닫지 마세요.`:'방장이 게임을 시작할 때까지 기다려 주세요.')+' (점수: 라이어 승리 +3, 시민 승리 시 시민 각 +1)';
     $('setup').classList.toggle('hide',!isHost);
     $('startBtn').disabled=n<MIN;
@@ -488,7 +672,8 @@ function render(){
   $('stage').innerHTML=stageHTML();
   if(focused&&$(focused)){$(focused).value=keep;$(focused).focus()}
   const g=V.game;
-  status(V.phase==='card'?'카드 확인':V.phase==='describe'?(g.cur===V.me?'내 차례!':`${nm(g.cur)} 님 설명 중`):V.phase==='vote'?'투표 중':V.phase==='guess'?'라이어 최후 추측':'결과');
+  feedback();discLeft=g.left!=null?Date.now()+g.left:0;discTotal=g.discuss;tickDisc();
+  status(V.phase==='card'?'카드 확인':V.phase==='describe'?(g.cur===V.me?'내 차례!':`${nm(g.cur)} 님 설명 중`):V.phase==='discuss'?'토론 중':V.phase==='vote'?'투표 중':V.phase==='guess'?'라이어 최후 추측':'결과');
 }
 
 // ================= 이벤트 =================
@@ -499,14 +684,14 @@ $('copyBtn').onclick=async()=>{
   catch(e){$('copyBtn').textContent='링크를 길게 눌러 복사하세요'}
   setTimeout(()=>$('copyBtn').textContent='초대 링크 복사',2000);
 };
-const startOpts=()=>({a:'start',cat:$('catSel').value,mode:$('modeSel').value,rounds:+$('roundSel').value});
+const startOpts=()=>{try{localStorage.setItem('lg-custom',JSON.stringify({n:$('customName').value,w:$('customWords').value}))}catch(e){}return {a:'start',diff:$('diffSel').value,cat:$('catSel').value,mode:$('modeSel').value,rounds:+$('roundSel').value,disc:+$('discSel').value,words:$('customWords').value,catName:$('customName').value}};
 $('startBtn').onclick=()=>send(startOpts());
 $('endBtn').onclick=()=>{$('endBtn').classList.add('hide');$('endYes').classList.remove('hide');$('endNo').classList.remove('hide')};
 const endReset=()=>{$('endBtn').classList.remove('hide');$('endYes').classList.add('hide');$('endNo').classList.add('hide')};
 $('endNo').onclick=endReset;$('endYes').onclick=()=>{endReset();send({a:'end'})};
 $('chatForm').addEventListener('submit',e=>{e.preventDefault();const t=$('chatIn').value.trim();if(!t)return;$('chatIn').value='';send({a:'chat',text:t})});
 $('stage').addEventListener('click',e=>{
-  if(e.target.closest('#cardEl')){cardOpen=!cardOpen;return render()}
+  const ce=e.target.closest('[data-card]');if(ce){cardOpen=!cardOpen;ce.classList.toggle('open',cardOpen);ce.setAttribute('aria-label',cardOpen?'카드 가리기':'카드 열기');UX.tone('tap');return}
   const vb=e.target.closest('[data-vote]');if(vb)return send({a:'vote',target:vb.dataset.vote});
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a;
@@ -514,13 +699,32 @@ $('stage').addEventListener('click',e=>{
   if(a==='next')return send({a:'end'});
   send({a});
 });
-$('stage').addEventListener('keydown',e=>{if(e.target.id==='cardEl'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();cardOpen=!cardOpen;render()}});
+$('stage').addEventListener('keydown',e=>{if(e.target.dataset?.card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.target.click()}});
 $('stage').addEventListener('submit',e=>{
   e.preventDefault();
   if(e.target.id==='hintForm'){const t=$('hintIn').value.trim();if(!t){$('hintIn').focus();return}send({a:'hint',text:t})}
   if(e.target.id==='guessForm'){const t=$('guessIn').value.trim();if(!t){$('guessIn').focus();return}send({a:'guess',text:t})}
 });
-window.addEventListener('beforeunload',e=>{if(isHost&&H.players.length>1){e.preventDefault();e.returnValue=''}});
+setInterval(()=>{const st=H.st;if(isHost&&st&&st.phase==='discuss'&&Date.now()>=st.deadline){st.phase='vote';broadcast()}},1000);
+window.addEventListener('beforeunload',e=>{if(isHost&&H.players.length>1&&!moving){e.preventDefault();e.returnValue=''}});
+
+// ================= 처음 하는 사람을 위한 안내 =================
+const C=(w,liar)=>`<span style="display:inline-grid;place-items:center;width:84px;height:116px;border-radius:12px;background:${liar?'#d93a2f':'#f4c430'};color:${liar?'#fff':'#17171a'};font:400 ${liar?17:22}px/1.1 'Black Han Sans',sans-serif;box-shadow:0 5px 0 ${liar?'#9c2219':'#c79a12'};padding:6px;text-align:center">${w}</span>`;
+const B=t=>`<span style="background:#fff;color:#17171a;border-radius:14px 14px 14px 4px;padding:8px 12px;font-weight:700;font-size:15px">${t}</span>`;
+UX.setup('lg-tut-v1',[
+  {t:'한 명만 제시어를 몰라요',d:'모두가 같은 <b>제시어 카드</b>를 받는데, 딱 한 명 <b>라이어</b>만 제시어 대신 “당신은 라이어” 카드를 받습니다. 카테고리는 모두에게 알려 줘요.',
+   pic:C('떡볶이')+C('떡볶이')+C('당신은<br>라이어',1)+C('떡볶이')},
+  {t:'한 마디씩 설명하기',d:'순서대로 제시어를 <b>한 마디로 설명</b>합니다. 너무 자세히 말하면 라이어가 정답을 알아채고, 너무 애매하게 말하면 <b>내가 라이어로 의심</b>받아요. 라이어는 남의 설명을 듣고 아는 척해야 합니다.',
+   pic:B('빨간색이에요')+B('학교 앞에서 팔아요')+B('음… 맛있어요')},
+  {t:'토론하고 투표하기',d:'설명이 끝나면 토론 시간을 가진 뒤, <b>라이어라고 생각하는 사람에게 투표</b>합니다. 가장 많은 표를 받은 사람이 지목돼요.',
+   pic:`<span style="color:#fff;font:400 26px/1.2 'Black Han Sans',sans-serif;text-align:center">누가 제일 어색했지?<br><span style="color:#f4c430">“음… 맛있어요”</span></span>`},
+  {t:'라이어의 마지막 반격',d:'라이어가 지목되면 <b>제시어를 한 번 맞힐 기회</b>가 있습니다. 맞히면 라이어 승리, 틀리면 시민 승리. 라이어가 지목을 피해도 라이어 승리입니다.<br>점수: 라이어 승리 <b>+3</b>, 시민 승리 시 시민 각 <b>+1</b>',
+   pic:C('당신은<br>라이어',1)+`<span style="color:#fff;font-size:28px;margin:0 8px">→</span>`+B('떡볶이?')},
+  {t:'방장 팁: 우리만의 단어로',d:'대기실에서 카테고리를 <b>“직접 입력”</b>으로 고르면 우리 팀만 아는 단어로 할 수 있어요. <b>바보 모드</b>는 라이어도 비슷한 다른 단어를 받아서, 본인이 라이어인지 모른 채 시작합니다.',
+   pic:C('회의실')+C('회의실')+C('탕비실')+`<span style="color:#fff;font-size:14px;width:100%;text-align:center">바보 모드: 라이어도 단어를 받아요</span>`}
+]);
+$('helpBtn').onclick=UX.open;
+UX.muteBtn($('muteBtn'));
 }
 </script>
 </body>

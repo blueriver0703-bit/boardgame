@@ -58,12 +58,15 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--soft)}
 .now::before{content:"";width:10px;height:10px;border-radius:50%;background:#fff;flex:none;animation:blink 1.2s infinite}
 @keyframes blink{50%{opacity:.25}}
 
+a.hbtn{display:inline-flex;align-items:center;text-decoration:none;border-radius:10px}
+.swgo{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--acc,#e2553f);color:#fff;font-weight:700;text-decoration:none}
+.swgo.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 </style>
 </head>
 <body>
 <header><div class="in">
   <div><h1>캐치<span>마인드</span></h1><p>그림으로 설명하고, 누구보다 빨리 맞혀라</p></div>
-  <div class="hbtns"><button class="hbtn" id="helpBtn">규칙 보기</button><button class="hbtn" id="muteBtn">소리</button><div id="status">준비</div></div>
+  <div class="hbtns"><a class="hbtn" href="./" id="homeBtn">홈</a><button class="hbtn" id="switchBtn">게임 바꾸기</button><button class="hbtn" id="helpBtn">규칙 보기</button><button class="hbtn" id="muteBtn">소리</button><div id="status">준비</div></div>
 </div></header>
 
 <main>
@@ -201,6 +204,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
     <div class="tnav"><span class="dots" id="tutDots"></span><div class="hbtns"><button class="ghost" id="tutPrev">이전</button><button id="tutNext">다음</button></div></div>
   </div>
 </div>
+<div id="swPanel" class="tut hide" role="dialog" aria-modal="true" aria-label="게임 바꾸기"><div class="tbox" id="swBox"></div></div>
 <div id="banner" role="status" aria-live="polite"></div>
 
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
@@ -301,11 +305,12 @@ function mqOpen(idx,opts,onOk,onFail){
   c.on('error',()=>{});
 }
 // 방장
-function createRoom(){
+function createRoom(forced){
   const name=getNick();if(!name)return;
   if(typeof mqtt==='undefined'){notice('연결 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.');return}
   isHost=true;status('방 만드는 중…');$('createBtn').disabled=true;
-  const code=Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');
+  const code=(typeof forced==='string'&&/^[a-z0-9]{6}$/.test(forced))?forced:Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');
+  try{localStorage.setItem('bg-nick',name)}catch(e){}
   const tryIdx=i=>{
     if(i>=BROKERS.length){$('createBtn').disabled=false;isHost=false;status('연결 실패');notice('연결 서버에 접속하지 못했습니다. 네트워크를 확인하고 다시 시도해 주세요.');return}
     mqOpen(i,{},c=>{
@@ -317,7 +322,7 @@ function createRoom(){
       setInterval(hostTick,5000);
     },()=>tryIdx(i+1));
   };
-  tryIdx(0);
+  tryIdx(typeof forced==='string'?urlB:0);
 }
 function connOf(id){return conns[id]||(conns[id]={_cid:id,open:true,send:m=>pub(TOP.c(H.room,id),m),close(){}})}
 function hostRecv(d){
@@ -339,7 +344,8 @@ function hostTick(){
 function joinRoom(){
   const name=getNick();if(!name)return;
   if(typeof mqtt==='undefined'){notice('연결 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.');return}
-  status('접속 중…');notice('');$('joinBtn').disabled=true;
+  status('접속 중…');if(QS.get('auto')!=='1')notice('');$('joinBtn').disabled=true;
+  try{localStorage.setItem('bg-nick',name)}catch(e){}
   if(mq){try{mq.end(true)}catch(e){}mq=null}
   const hello=()=>pub(TOP.h(room),{type:'hello',from:cid,cid,name});
   mqOpen(urlB,{will:{topic:TOP.h(room),payload:JSON.stringify({type:'bye',from:cid}),qos:0,retain:false}},c=>{
@@ -355,10 +361,12 @@ function joinRoom(){
       else if(d.type==='err')say(d.msg);
       else if(d.type==='full')notice('방이 가득 찼습니다.');
       else if(d.type==='rehello')hello();
+      else if(d.type==='goto'&&typeof d.url==='string'&&/^[a-z-]+\.html\?room=[a-z0-9]{6}&b=\d&auto=1$/.test(d.url)){notice(`방장이 ${d.game||'다른 게임'}(으)로 이동합니다. 따라가는 중…`);setTimeout(()=>location.href=d.url,300)}
       else if(d.type==='canvas'){strokes=Array.isArray(d.strokes)?d.strokes:[];redraw()}
     });
     hostSeen=Date.now();
-    setTimeout(()=>{if(!V){$('joinBtn').disabled=false;status('응답 없음');notice('방장에게 연결하지 못했습니다. 방장이 방을 열어 둔 상태인지, 초대 링크를 그대로 열었는지 확인하고 [참가하기]를 다시 눌러 주세요.')}},10000);
+    const helloT=setInterval(()=>{if(V)clearInterval(helloT);else hello()},2000);setTimeout(()=>clearInterval(helloT),30000);
+    setTimeout(()=>{if(!V){$('joinBtn').disabled=false;status('응답 없음');notice('방장에게 연결하지 못했습니다. 방장이 방을 열어 둔 상태인지, 초대 링크를 그대로 열었는지 확인하고 [참가하기]를 다시 눌러 주세요.')}},20000);
     clearInterval(pingTimer);
     pingTimer=setInterval(()=>{
       pub(TOP.h(room),{type:'ping',from:cid});
@@ -366,6 +374,45 @@ function joinRoom(){
     },5000);
   },()=>{$('joinBtn').disabled=false;status('연결 실패');notice('연결 서버에 접속하지 못했습니다. 네트워크를 확인하고 다시 시도해 주세요.')});
 }
+// ---------- 홈 / 게임 바꾸기 ----------
+const GAMES=[['davinci-code.html','다빈치코드','2~4명'],['rummikub.html','루미큐브','2~4명'],['liar-game.html','라이어게임','3~8명'],['catch-mind.html','캐치마인드','2~8명'],['omok.html','오목','2명']];
+const HERE=(location.pathname.split('/').pop()||'').replace(/\.html$/,'')+'.html';
+const QS=new URLSearchParams(location.search);
+let moving=false;
+function moveAll(file){
+  if(!isHost||!H.room)return;
+  moving=true;
+  const code=Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join(''),b=H.b||0;
+  const url=file+'?room='+code+'&b='+b+'&auto=1';
+  for(const p of H.players)if(p.conn)p.conn.send({type:'goto',url,game:(GAMES.find(g=>g[0]===file)||[])[1]});
+  for(const [,w] of H.watchers)w.conn.send({type:'goto',url,game:(GAMES.find(g=>g[0]===file)||[])[1]});
+  setTimeout(()=>{location.href=file+'?host='+code+'&b='+b},600);
+}
+function openSwitch(){
+  const inRoom=!!V,others=isHost&&H.players.filter(p=>p.cid!==cid&&p.online).length;
+  const list=GAMES.filter(g=>g[0]!==HERE);
+  let html=`<button class="tclose" id="swX" aria-label="닫기">×</button><h2 style="font-size:26px;margin:0 0 6px">다른 게임으로</h2>`;
+  if(isHost&&others)html+=`<p class="sub" style="margin:0 0 12px">지금 방에 ${others}명이 함께 있어요. <b>다 같이 이동</b>을 누르면 모두 새 게임 방으로 자동으로 옮겨집니다.</p>`;
+  else if(inRoom&&!isHost)html+=`<p class="sub" style="margin:0 0 12px">혼자 이동하면 지금 방에서 나가게 돼요. 다 같이 옮기려면 방장에게 “게임 바꾸기 → 다 같이 이동”을 부탁하세요.</p>`;
+  html+=`<div style="display:grid;gap:8px">`+list.map(g=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;flex-wrap:wrap"><span><b>${g[1]}</b> <span class="sub" style="font-size:13px">${g[2]}</span></span><span style="display:flex;gap:6px">${isHost&&others?`<button data-all="${g[0]}">다 같이 이동</button>`:''}<a href="${g[0]}" class="swgo ${isHost&&others?'ghost':''}">${isHost&&others?'혼자':'이동'}</a></span></div>`).join('')+`</div>`+
+    `<div style="margin-top:12px;text-align:center"><a href="./" class="swgo ghost">홈 (게임 목록)</a></div>`;
+  const box=document.getElementById('swBox');box.innerHTML=html;
+  document.getElementById('swPanel').classList.remove('hide');
+  box.querySelector('#swX').onclick=closeSwitch;
+  box.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{b.textContent='이동 중…';moveAll(b.dataset.all)});
+}
+function closeSwitch(){document.getElementById('swPanel').classList.add('hide')}
+document.getElementById('switchBtn').onclick=openSwitch;
+document.getElementById('swPanel').addEventListener('click',e=>{if(e.target.id==='swPanel')closeSwitch()});
+// 다른 게임에서 넘어올 때: 닉네임 이어받고 자동으로 방 만들기 / 참가
+try{if(!$('nick').value&&localStorage.getItem('bg-nick'))$('nick').value=localStorage.getItem('bg-nick')}catch(e){}
+$('nick').addEventListener('change',()=>{try{localStorage.setItem('bg-nick',$('nick').value.trim())}catch(e){}});
+setTimeout(()=>{
+  if(!$('nick').value.trim())return;
+  if(QS.get('host'))createRoom(QS.get('host'));
+  else if(room&&QS.get('auto')==='1'){notice('방장을 따라 이동했어요. 자동으로 입장하는 중…');joinRoom()}
+},0);
+
 function send(a){if(isHost)handle(cid,a);else pub(TOP.h(room),{type:'act',from:cid,...a})}
 
 
@@ -704,7 +751,7 @@ $('skipBtn').onclick=()=>send({a:'skip'});
 $('endBtn').onclick=()=>{$('endBtn').classList.add('hide');$('endYes').classList.remove('hide');$('endNo').classList.remove('hide')};
 const endReset=()=>{$('endBtn').classList.remove('hide');$('endYes').classList.add('hide');$('endNo').classList.add('hide')};
 $('endNo').onclick=endReset;$('endYes').onclick=()=>{endReset();send({a:'end'})};
-window.addEventListener('beforeunload',e=>{if(isHost&&H.players.length>1){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(isHost&&H.players.length>1&&!moving){e.preventDefault();e.returnValue=''}});
 
 // ================= 처음 하는 사람을 위한 안내 =================
 const B=t=>`<span style="background:#fff;color:#141a2e;border-radius:14px 14px 14px 4px;padding:8px 12px;font-weight:700;font-size:15px">${t}</span>`;
